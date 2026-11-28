@@ -25,6 +25,17 @@ class BagAndTagSkillTest(unittest.TestCase):
         self.assertIn("CONSUMING.md", text)
         # Must not use banned generic names as the skill identity
         self.assertNotRegex(text, r"(?i)\b/ship\b|\b/deploy\b|\bfull-ship\b")
+        # Cursor often fails to attach a raw /bag-and-tag; plain-language phrases must also load it.
+        desc = text.split("---", 2)[1]
+        for needle in (
+            "bag and tag",
+            "use the bag and tag skill",
+            "promote beta to main",
+            "tag a release",
+            "clearly asked in this turn",
+        ):
+            self.assertIn(needle, desc)
+        self.assertNotIn("disable-model-invocation", desc)
 
     def test_guide_covers_promote_tag_verify(self) -> None:
         text = GUIDE.read_text(encoding="utf-8")

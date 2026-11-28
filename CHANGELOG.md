@@ -4,6 +4,21 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+## 1.8.1
+
+### Added
+
+- `log-papercut`: appends one structured JSONL papercut when a tool, script, or skill fails unexpectedly or burns more than two retries, then the agent changes approach.
+
+### Changed
+
+- `lint_skills.py` fails a skill that is 500 lines or longer, ships a `.mcp.json`, uses "try again" as recovery, or is a new procedural skill without numbered one-goal steps, a real check, and a failure section.
+
+### Fixed
+
+- `bag-and-tag` loads in Cursor from plain-language asks such as "bag and tag", "use the bag and tag skill", "promote beta to main", and "tag a release".
+- The README intro says 74 skills, matching the skill list.
+
 ## 1.8.0
 
 ### Added
