@@ -4,6 +4,8 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+## 1.10.0
+
 ### Added
 
 - `setup-vstack/scripts/check_install.sh`: a read-only check that an install is complete on the path the agent reads and that the project carries the vstack pointer. `setup-vstack`, the installers and the docs point at it.
