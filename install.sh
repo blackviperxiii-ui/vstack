@@ -5,14 +5,16 @@
 #   curl -fsSL .../install.sh | bash -s -- --target claude --version 1.1.0
 #   curl -fsSL .../install.sh | bash -s -- --target agents
 #   curl -fsSL .../install.sh | bash -s -- --target grok
+#   curl -fsSL .../install.sh | bash -s -- --target antigravity
 #   curl -fsSL .../install.sh | bash -s -- --target dir --dir path/to/skills
 #
 # Targets (user-home / explicit dir only — never a random project path):
 #   cursor  Cursor local plugin at ~/.cursor/plugins/local/vstack (default)
 #   claude  Claude Code personal skills at ~/.claude/skills/<skill>
 #   agents  Portable Agent Skills dir at ~/.agents/skills/<skill>
-#           (Codex, Muse, Windsurf/OpenCode/Antigravity/Cursor compat)
+#           (Codex, Muse, Windsurf, OpenCode, Cursor compat)
 #   grok    Grok Build personal skills at ~/.grok/skills/<skill>
+#   antigravity  Antigravity global skills at ~/.gemini/config/skills/<skill>
 #   dir     Skills only, into --dir PATH (any agent that reads a skills folder)
 #
 # For project-local installs from a git clone, use scripts/install_for.sh instead.
@@ -24,7 +26,7 @@ version="latest"
 dir=""
 
 usage() {
-	sed -n '2,18p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'
+	sed -n '2,20p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'
 	exit "${1:-0}"
 }
 
@@ -42,9 +44,9 @@ while [ $# -gt 0 ]; do
 done
 
 case "$target" in
-	cursor|claude|agents|grok) ;;
+	cursor|claude|agents|grok|antigravity) ;;
 	dir) [ -n "$dir" ] || { echo "--target dir needs --dir PATH" >&2; exit 1; } ;;
-	*) echo "unknown target: $target (use cursor, claude, agents, grok, or dir)" >&2; exit 1 ;;
+	*) echo "unknown target: $target (use cursor, claude, agents, grok, antigravity, or dir)" >&2; exit 1 ;;
 esac
 
 for tool in curl tar; do
@@ -96,6 +98,7 @@ case "$target" in
 	claude) install_skills "$HOME/.claude/skills" ;;
 	agents) install_skills "$HOME/.agents/skills" ;;
 	grok) install_skills "$HOME/.grok/skills" ;;
+	antigravity) install_skills "$HOME/.gemini/config/skills" ;;
 	dir) install_skills "$dir" ;;
 esac
-echo "Start with /viper-mode."
+echo "Start with /viper-mode. In a project, add the vstack pointer to AGENTS.md (see docs/CONSUMING.md)."

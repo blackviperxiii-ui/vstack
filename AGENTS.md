@@ -6,7 +6,7 @@ Always load and follow the vstack skills in `skills/` (start with `viper-mode`).
 
 ### When and how coding agents must use vstack
 
-Applies to Cursor, Claude Code, Codex, Antigravity, Muse Code, Windsurf/Cascade, OpenCode, Grok Build, Grok Bot / GrokHub (optional consume), Aider/Continue (via `AGENTS.md`), and any other agent working in this repository that reads `AGENTS.md` / `skills/`.
+Applies to Cursor, Claude Code, Codex, Antigravity, Muse Code, Windsurf/Cascade, OpenCode, Grok Build, Aider/Continue (via `AGENTS.md`), and any other agent working in this repository that reads `AGENTS.md` / `skills/`.
 
 1. **Must use vstack** for nontrivial work here: code, scripts, CI, docs that change agent behavior, reviews, and shipping. Load `skills/` before planning or editing; read `skills/viper-mode/SKILL.md` first.
 2. **How:** Follow `viper-mode` (playbook + principles + evidence). Use supporting skills as needed (`setup-vstack`, `in-your-own-words`, `how`, `why`, `architect`, `blast-radius`, `principle-*`, `qa-walkthrough`, `av-qa-walkthrough`). Prefer Auto / Composer 2.5 Standard; keep parent context short; verify before claiming done.

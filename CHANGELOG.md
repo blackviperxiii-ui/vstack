@@ -4,6 +4,22 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+### Added
+
+- `setup-vstack/scripts/check_install.sh`: a read-only check that an install is complete on the path the agent reads and that the project carries the vstack pointer. `setup-vstack`, the installers and the docs point at it.
+- `install.sh --target antigravity` installs into `~/.gemini/config/skills`, matching `install_for.sh --host antigravity --global`.
+- `viper-mode` routes to every bundled skill, including `lean-tests`, `tdd`, `statechart`, `stageshow`, `recall`, `teach`, `sharpen`, `reframe`, `ketchup`, `correct`, `reflect` and the verification skills. `vstack-help` lists `lean-tests`.
+- `lint_skills.py` fails when a skill is not routed from `viper-mode` and `vstack-help`, and when a skill or doc names a maintainer-only tool or a single-skill install.
+
+### Changed
+
+- `viper-mode` has a "The project's own tools" section: GitHub, pull requests, CI, a `beta` branch and a task tracker are defaults, and a project without one uses its own tool or skips the step with a note. `qa-walkthrough`, `av-qa-walkthrough`, `land-it`, `updater`, `follow-through` and `bag-and-tag` no longer assume a `beta` branch, a task board or this repo's release layout.
+- `updater` calls the action for work that needs a person `ticket` (was `card`), in the report, `findings.json` and the skill.
+- `viper-mode` names no model. Auto or Composer 2.5 Standard is stated as the Cursor setting only.
+- `setup-vstack` is complete on its own for skills-only installs, which ship no `docs/` folder: the pointer snippet, a failure table and the docs URL are in its `GUIDE.md`.
+- `docs/CONSUMING.md` opens with four steps that work on any agent and ends with a setup troubleshooting table. The docs no longer recommend `npx skills add … --skill viper-mode`, which installed `viper-mode` without the skills it routes to.
+
+
 ## 1.9.0
 
 ### Changed
