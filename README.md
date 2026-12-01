@@ -42,7 +42,7 @@ Instead of defaulting to expensive frontier-model committees, `vstack` defaults 
 | Claude Code | First-class plugin | Plugin marketplace or `~/.claude/skills/` |
 | Codex, Antigravity, Muse Code, Windsurf, OpenCode | First-class skills | `.agents/skills/` (project or user home) + `AGENTS.md` |
 | Grok Build | First-class skills | `.grok/skills/` (project or user home) |
-| Grok Bot, GrokHub, Aider, Continue | Documented generic | Consumer `AGENTS.md` pointer (see [`docs/CONSUMING.md`](docs/CONSUMING.md)) |
+| Aider, Continue, any other `AGENTS.md` reader | Documented generic | Consumer `AGENTS.md` pointer (see [`docs/CONSUMING.md`](docs/CONSUMING.md)) |
 
 See [`docs/CONSUMING.md`](docs/CONSUMING.md) for the full compatibility matrix and host-specific instructions.
 
@@ -57,11 +57,14 @@ curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/insta
 # Claude Code personal skills (~/.claude/skills)
 curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/install.sh | bash -s -- --target claude
 
-# Portable Agent Skills directory (~/.agents/skills for Codex, Muse, Windsurf, OpenCode, Antigravity)
+# Portable Agent Skills directory (~/.agents/skills for Codex, Muse, Windsurf, OpenCode)
 curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/install.sh | bash -s -- --target agents
 
 # Grok Build personal skills (~/.grok/skills)
 curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/install.sh | bash -s -- --target grok
+
+# Antigravity global skills (~/.gemini/config/skills)
+curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/install.sh | bash -s -- --target antigravity
 
 # Custom skills directory
 curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/install.sh | bash -s -- --target dir --dir /home/user/my-app/skills
@@ -92,11 +95,25 @@ In Claude Code:
 /plugin install vstack@vstack
 ```
 
-With the `skills` CLI helper (for example in Codex):
+With the `skills` CLI helper (for example in Codex), selecting every skill when it asks:
 
 ```bash
-npx skills add blackviperxiii-ui/vstack --skill viper-mode
+npx skills add blackviperxiii-ui/vstack
 ```
+
+Install the whole pack on every agent. `viper-mode` opens its sibling skills by relative path, so installing it alone breaks it.
+
+### Check the install
+
+```bash
+bash /home/user/my-app/.agents/skills/setup-vstack/scripts/check_install.sh --project /home/user/my-app
+```
+
+It changes nothing. It confirms the pack is complete on the path your agent reads and that the project's `AGENTS.md` carries the vstack pointer, and it names each thing that is missing. See [`docs/CONSUMING.md`](docs/CONSUMING.md#four-steps-on-any-agent) for the four steps on any agent.
+
+### No GitHub, CI or task tracker needed
+
+The playbooks name GitHub, pull requests, CI and a `beta` branch as defaults, never requirements. A project on another forge, with no CI, or with no tracker keeps its own tools.
 
 ## Usage
 
