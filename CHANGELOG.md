@@ -4,6 +4,10 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+### Changed
+
+- `setup-vstack`: explicit Antigravity host detection and path isolation; docs and tests so non-Cursor hosts never get `~/.cursor/**` or the Cursor model rule.
+
 ## 1.8.1
 
 ### Added

@@ -66,8 +66,11 @@ Optional once: run **`/setup-vstack`** (or follow `skills/setup-vstack`) to inst
 Prefer plugins/marketplaces. Do **not** `cp -R` skills by hand into `.cursor/skills/`.
 
 ```bash
-# From a vstack clone — portable project skills (Codex, Muse, Windsurf, Antigravity, OpenCode, …)
+# From a vstack clone — portable project skills (Codex, Muse, Windsurf, OpenCode, …)
 ./scripts/install_for.sh --host agents --project /path/to/your-app
+
+# Antigravity — use --host antigravity (not cursor); project → .agents/skills
+./scripts/install_for.sh --host antigravity --project /path/to/your-app
 
 # Cursor: local plugin (preferred)
 ./scripts/install_for.sh --host cursor --global
@@ -78,6 +81,8 @@ Prefer plugins/marketplaces. Do **not** `cp -R` skills by hand into `.cursor/ski
 ```
 
 Add the short consumer `AGENTS.md` pointer from [CONSUMING.md](CONSUMING.md) so agents keep using vstack instead of pstack. Full matrix: [CONSUMING.md](CONSUMING.md).
+
+**Antigravity check:** after `/setup-vstack` or `install_for.sh --host antigravity`, `viper-mode/SKILL.md` should be under `.agents/skills/`; setup must not create `~/.cursor/rules/vstack-models.mdc`. See [CONSUMING.md → Antigravity](CONSUMING.md#antigravity-google).
 
 ### Other agents (Codex helper)
 
