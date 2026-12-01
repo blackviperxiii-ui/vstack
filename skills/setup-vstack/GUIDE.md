@@ -4,19 +4,32 @@ Use this after the short form in `SKILL.md`. Full Works-with matrix and consumer
 
 ## 1. Detect host
 
-Explicit user target wins (`setup for Claude`, `--host codex`, etc.).
+Explicit user target wins (`setup for Claude`, `--host antigravity`, Antigravity IDE session, etc.).
 
-Otherwise self-identify from the running agent, then cues:
+Otherwise self-identify from the **running agent product**, then path cues. A consumer repo may contain `.cursor-plugin/` while you run in another host — product identity beats repo layout.
 
 | Signal | Host |
 |--------|------|
-| Cursor IDE / plugin / Cloud Agent | `cursor` |
+| **Google Antigravity** IDE, Gemini agent panel, or user says Antigravity | `antigravity` |
+| `~/.gemini/` present as the active config home (global rules/skills) | `antigravity` |
+| Cursor IDE / Cloud Agent / Cursor plugin context in **this** session | `cursor` |
 | Claude Code / `.claude/` plugin context | `claude` |
 | Grok Build / `.grok/` | `grok` |
-| Codex, Muse, Windsurf, OpenCode, Antigravity (or portable `.agents/skills`) | that name, or `agents` |
+| Codex, Muse, Windsurf, OpenCode (portable `.agents/skills`) | that name, or `agents` |
 | Aider / Continue | documented-generic only — point at CONSUMING; do not invent skill dirs |
 
-Never assume Cursor because this skill lives in a Cursor-shaped repo.
+**Antigravity discovery (first-class; cite in PR when changing):**
+
+| Kind | Documented path |
+|------|-----------------|
+| Skills (project) | `.agents/skills/<skill>/SKILL.md` — `install_for.sh --host antigravity --project …` |
+| Skills (global) | `~/.gemini/config/skills/` — `install_for.sh --host antigravity --global` |
+| Always-on rules | `AGENTS.md` / `GEMINI.md` (root or `.agents/`), or `.agents/rules/*.md` with YAML `trigger` (`always_on`, `glob`, etc.) |
+| Global always-on | `~/.gemini/GEMINI.md`, `~/.gemini/AGENTS.md`, or `~/.gemini/config/rules/*.md` |
+
+Sources: Google Antigravity docs (rules vs skills; Agent Skills standard under `.agents/skills/`); global skills under `~/.gemini/config/skills/` (replacing legacy `~/.gemini/config/workflows/`).
+
+Never assume `cursor` because vstack is developed in Cursor or ships `.cursor-plugin/`. If Antigravity (or any non-Cursor host) is plausible, pick it before installing or writing config.
 
 ## 2. Install skills
 
@@ -41,7 +54,11 @@ Do not `cp -R` skills by hand into invented paths. Do not write Claude/agents/gr
 
 When working in a **consumer** project, ensure a short vstack pointer in `AGENTS.md` (and optional one-liner in `CLAUDE.md`) using the snippet in CONSUMING. Skip inventing full playbook pastes.
 
+**Antigravity:** the CONSUMING `AGENTS.md` snippet is the required always-on pointer. Optionally add a one-line in project `GEMINI.md`, or a modular rule under `.agents/rules/` (YAML frontmatter with `trigger: always_on`) that repeats “load vstack / viper-mode; never pstack”. Do **not** write `~/.cursor/rules/vstack-models.mdc` or any `~/.cursor/**` path.
+
 ## 4. Cursor-only model rule
+
+**Gate:** re-check host is `cursor` immediately before creating or editing any file under `~/.cursor/` or `.cursor/rules/`. If host is `antigravity`, `claude`, `agents`, `grok`, or anything else, **skip this section entirely**.
 
 **Only if host is `cursor`.** If missing, write `~/.cursor/rules/vstack-models.mdc` (or project `.cursor/rules/`):
 
@@ -87,5 +104,6 @@ Personal local plugin and Sync Skills do not reach Projects. Point admins at `do
 ## Hard rules
 
 - Host isolation: one host's paths per run unless the user explicitly requests multi-install.
+- **Antigravity / Claude / agents / grok:** never create `vstack-models.mdc`, `~/.cursor/rules/`, or `~/.cursor/plugins/` — those are Cursor-only.
 - Aider / Continue: CONSUMING only (`--read AGENTS.md` / rules pointer); no fake skill install.
 - Keep rigor; protect token allowance (Cursor model rule uses `auto`).

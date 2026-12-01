@@ -156,6 +156,43 @@ class InstallForTest(unittest.TestCase):
             self.assertTrue(dest.is_symlink())
             self.assertEqual(dest.resolve(), REPO_ROOT.resolve())
 
+    def test_global_antigravity_gemini_skills_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            result = run_install(
+                "--host",
+                "antigravity",
+                "--global",
+                "--skill",
+                "viper-mode",
+                env={"HOME": home},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            skill = Path(home) / ".gemini" / "config" / "skills" / "viper-mode"
+            self.assertTrue(skill.is_symlink())
+            cursor_rules = Path(home) / ".cursor"
+            self.assertFalse(cursor_rules.exists())
+
+    def test_antigravity_project_does_not_write_cursor(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / "home"
+            home.mkdir()
+            project = Path(tmp) / "project"
+            project.mkdir()
+            result = run_install(
+                "--host",
+                "antigravity",
+                "--project",
+                str(project),
+                "--skill",
+                "viper-mode",
+                env={"HOME": str(home)},
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            skill = project / ".agents" / "skills" / "viper-mode"
+            self.assertTrue(skill.is_symlink())
+            self.assertFalse((home / ".cursor").exists())
+            self.assertFalse((project / ".cursor").exists())
+
     def test_project_required_without_global(self) -> None:
         result = run_install("--host", "agents")
         self.assertNotEqual(result.returncode, 0)

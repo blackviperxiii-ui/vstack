@@ -25,7 +25,7 @@ curl -fsSL .../install.sh | bash -s -- --target grok
 | **Cursor** | First-class plugin | Local plugin or team/public marketplace (below). Fallback: `install_for.sh --host cursor --project …` → `.agents/skills/`. |
 | **Claude Code** | First-class plugin | Marketplace (below) or `install.sh --target claude` / `install_for.sh --host claude`. |
 | **Codex** | First-class (`.agents/skills`) | `install_for.sh --host codex --project …` or `npx skills add blackviperxiii-ui/vstack` |
-| **Antigravity** | First-class (`.agents/skills`) | `install_for.sh --host antigravity --project …` |
+| **Antigravity** | First-class (`.agents/skills`; global `~/.gemini/config/skills`) | `install_for.sh --host antigravity --project …` or `--global` |
 | **Muse Code** | First-class (`.agents/skills`) | `install_for.sh --host muse --project …` (trust the workspace so project skills load) |
 | **Windsurf / Cascade** | First-class via `.agents/skills` | `install_for.sh --host windsurf --project …` |
 | **OpenCode** | First-class via `.agents/skills` | `install_for.sh --host opencode --project …` |
@@ -77,6 +77,30 @@ If you add vstack via the Default marketplace “Add to Marketplace → Plugin�
 /plugin marketplace add blackviperxiii-ui/vstack
 /plugin install vstack@vstack
 ```
+
+## Antigravity (Google)
+
+Project skills (preferred from a vstack clone):
+
+```bash
+./scripts/install_for.sh --host antigravity --project /path/to/your-app
+```
+
+Global skills (all Antigravity workspaces on this machine):
+
+```bash
+./scripts/install_for.sh --host antigravity --global
+# → ~/.gemini/config/skills/
+```
+
+Always-on: add the [consumer `AGENTS.md` pointer](#consumer-agentsmd-pointer) (and optional project `GEMINI.md` one-liner or `.agents/rules/` file with `trigger: always_on`). **`/setup-vstack` must not write `~/.cursor/**` or `vstack-models.mdc` on Antigravity.**
+
+**Verify**
+
+1. `test -f /path/to/your-app/.agents/skills/viper-mode/SKILL.md`
+2. Consumer `AGENTS.md` includes the vstack pointer (never pstack).
+3. Confirm **no** new files under `~/.cursor/` from setup (Cursor model rule is Cursor-only).
+4. New Antigravity session or reload; start with `/viper-mode` or load `viper-mode/SKILL.md`.
 
 ## Consumer AGENTS.md pointer
 
