@@ -267,9 +267,80 @@ def lint_upstream() -> list[str]:
     return errors
 
 
+VENDORED_SKILLS = frozenset(
+    {"stageshow", "modern-web-guidance", "chrome-extensions", "database-architect"}
+)
+# Words that tie a skill or doc to one maintainer's tools. The pack is used by
+# people who have none of them. The single-skill install is listed because it
+# leaves viper-mode without the sibling skills it opens by relative path.
+MAINTAINER_ONLY_RE = re.compile(
+    r"\bNotion\b|\bGrokHub\b|Command Cent(?:er|re)|--skill viper-mode"
+)
+BOLD_RE = re.compile(r"\*\*([^*\n]+?)\.?\*\*")
+
+
+def _kebab(title: str) -> str:
+    return re.sub(r"[^a-z0-9-]+", "", title.lower().replace(" ", "-"))
+
+
+def lint_routing(skills_dir: Path) -> list[str]:
+    """Every skill is reachable from the router and listed in the help map."""
+    router_dir = skills_dir / "viper-mode"
+    help_md = skills_dir / "vstack-help" / "SKILL.md"
+    if not (router_dir / "SKILL.md").is_file() or not help_md.is_file():
+        return []
+    router = (router_dir / "SKILL.md").read_text(encoding="utf-8")
+    playbooks = "".join(
+        f.read_text(encoding="utf-8") for f in sorted(router_dir.glob("playbooks/*.md"))
+    )
+    routed = {m.strip() for m in BOLD_RE.findall(router + playbooks)}
+    principles = {"principle-" + _kebab(t) for t in routed}
+    help_text = help_md.read_text(encoding="utf-8")
+    errors: list[str] = []
+    for skill_dir in sorted(skills_dir.iterdir()):
+        name = skill_dir.name
+        if not (skill_dir / "SKILL.md").is_file() or name == "viper-mode":
+            continue
+        if name.startswith("principle-"):
+            if name not in routed and name not in principles:
+                errors.append(f"{skill_dir}: no viper-mode principle entry names it")
+            continue
+        if name not in routed:
+            errors.append(
+                f"{skill_dir}: viper-mode never routes to it (add a **{name}** trigger)"
+            )
+        if name != "vstack-help" and f"/{name}`" not in help_text:
+            errors.append(f"{skill_dir}: missing from the vstack-help skill table")
+    return errors
+
+
+def lint_maintainer_only(root: Path) -> list[str]:
+    """Skills and user docs name no maintainer-only tool."""
+    files = [root / "README.md", *sorted((root / "docs").glob("*.md"))]
+    skills_dir = root / "skills"
+    if skills_dir.is_dir():
+        for skill_dir in sorted(skills_dir.iterdir()):
+            if skill_dir.name not in VENDORED_SKILLS:
+                files.extend(sorted(skill_dir.rglob("*.md")))
+    errors: list[str] = []
+    for path in files:
+        if not path.is_file():
+            continue
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            hit = MAINTAINER_ONLY_RE.search(line)
+            if hit:
+                errors.append(
+                    f"{path}:{number}: {hit.group(0)!r} assumes a tool or install "
+                    "other users do not have"
+                )
+    return errors
+
+
 def main() -> int:
     errors: list[str] = []
     errors.extend(lint_upstream())
+    errors.extend(lint_routing(SKILLS_DIR))
+    errors.extend(lint_maintainer_only(REPO_ROOT))
     if SKILLS_DIR.is_dir():
         for skill_dir in sorted(SKILLS_DIR.iterdir()):
             if not skill_dir.is_dir():

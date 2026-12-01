@@ -175,4 +175,5 @@ fi
 
 echo "Installed $count skill(s) into $dest (mode=$mode, host=$host)."
 echo "Ensure the consumer AGENTS.md points at vstack (see docs/CONSUMING.md)."
-echo "Start with /viper-mode (or load skills/viper-mode/SKILL.md)."
+echo "Check it: bash $dest/setup-vstack/scripts/check_install.sh"
+echo "Start with /viper-mode (or load viper-mode/SKILL.md from that folder)."

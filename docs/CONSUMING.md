@@ -2,6 +2,21 @@
 
 vstack is a skill pack (`skills/`, always-apply rules, `AGENTS.md` / `CLAUDE.md`). Prefer a **plugin or marketplace** when the host has one. Otherwise install skills into the host’s **documented** skill directory (portable default: `.agents/skills/`). **Do not hand-copy playbooks into other repos** and do not invent plugin manifests. Agents can also run **`/setup-vstack`**, which detects the host and follows this matrix (Cursor-only model rule; never another host’s paths).
 
+## Four steps on any agent
+
+1. **Install the whole pack** with the command for your agent in [Works with](#works-with). Never install single skills: `viper-mode` opens its sibling skills by relative path.
+2. **Add the pointer** from [Consumer AGENTS.md pointer](#consumer-agentsmd-pointer) to the project's `AGENTS.md`, so every agent that opens the project loads vstack.
+3. **Check the install.** The check changes nothing and names each thing that is missing:
+
+   ```bash
+   bash /path/to/your-app/.agents/skills/setup-vstack/scripts/check_install.sh --project /path/to/your-app
+   ```
+
+   Use the folder your agent reads (`.claude/skills`, `.grok/skills`, `~/.agents/skills` and so on). Drop `--project` for a user-home install.
+4. **Start a new session** and begin a task with `/viper-mode` (Claude Code plugin: `/vstack:viper-mode`). On an agent with no command menu, tell it to read `viper-mode/SKILL.md` in that folder.
+
+vstack needs no particular forge, CI service or task tracker. The playbooks name GitHub, pull requests, CI and a `beta` branch as defaults. A project on another forge, with no CI, or with no tracker keeps its own tools, and `viper-mode` tells the agent how under "The project's own tools".
+
 From a clone of this repo, project-local install (idempotent links by default):
 
 ```bash
@@ -16,7 +31,10 @@ curl -fsSL https://raw.githubusercontent.com/blackviperxiii-ui/vstack/main/insta
 curl -fsSL .../install.sh | bash -s -- --target claude
 curl -fsSL .../install.sh | bash -s -- --target agents
 curl -fsSL .../install.sh | bash -s -- --target grok
+curl -fsSL .../install.sh | bash -s -- --target antigravity
 ```
+
+With no clone, the same installer puts the skills in one project: `--target dir --dir /path/to/your-app/.agents/skills`.
 
 ## Works with
 
@@ -24,18 +42,15 @@ curl -fsSL .../install.sh | bash -s -- --target grok
 |----------|--------|---------|
 | **Cursor** | First-class plugin | Local plugin or team/public marketplace (below). Fallback: `install_for.sh --host cursor --project …` → `.agents/skills/`. |
 | **Claude Code** | First-class plugin | Marketplace (below) or `install.sh --target claude` / `install_for.sh --host claude`. |
-| **Codex** | First-class (`.agents/skills`) | `install_for.sh --host codex --project …` or `npx skills add blackviperxiii-ui/vstack` |
-| **Antigravity** | First-class (`.agents/skills`; global `~/.gemini/config/skills`) | `install_for.sh --host antigravity --project …` or `--global` |
+| **Codex** | First-class (`.agents/skills`) | `install_for.sh --host codex --project …`, `install.sh --target agents`, or `npx skills add blackviperxiii-ui/vstack` with every skill selected |
+| **Antigravity** | First-class (`.agents/skills`; global `~/.gemini/config/skills`) | `install_for.sh --host antigravity --project …` or `--global`; `install.sh --target antigravity` |
 | **Muse Code** | First-class (`.agents/skills`) | `install_for.sh --host muse --project …` (trust the workspace so project skills load) |
 | **Windsurf / Cascade** | First-class via `.agents/skills` | `install_for.sh --host windsurf --project …` |
 | **OpenCode** | First-class via `.agents/skills` | `install_for.sh --host opencode --project …` |
 | **Grok Build** | First-class (`.grok/skills`) | `install_for.sh --host grok --project …` or `install.sh --target grok` |
-| **Grok Bot / GrokHub** | Documented-generic (optional) | Keep `AGENTS.md` pointing at vstack; do **not** force-package vstack into GrokHub. Optional: Grok Build path above when using the CLI. |
 | **Aider** | Documented-generic | `aider --read AGENTS.md` (or conventions that point at it). No SKILL.md loader — deferred. |
 | **Continue** | Documented-generic | Rely on consumer `AGENTS.md`. No confirmed SKILL.md host path — deferred. |
 | **Any AGENTS.md reader** | First-class path | Install skills (`.agents/skills` or clone `skills/`) + consumer pointer below. |
-
-Evidence and deferred notes: research doc in the project store (`docs/multi-agent-compat-2026-11-12.md`).
 
 ## Cursor
 
@@ -116,14 +131,24 @@ RPE: Research, Plan, then Execute; no edits before a written plan.
 
 Optional one-liner for `CLAUDE.md`: `Strictly follow ./AGENTS.md (vstack; never pstack).`
 
-## Other agents (Codex CLI helper)
+## Other agents (`skills` CLI helper)
 
 ```bash
 npx skills add blackviperxiii-ui/vstack
 ```
 
-## Grok Bot / GrokHub (optional)
+Select every skill when it asks. A single-skill install leaves `viper-mode` pointing at sibling skills that are not there.
 
-- **Grok Build (CLI):** install into `.grok/skills/` or `~/.grok/skills/`; root `AGENTS.md` is already read for rules.
-- **Grok Bot:** product skills are saved inside the Bot UI; folder `SKILL.md` trees are a Build concern.
-- **GrokHub:** optional consume only — add the consumer pointer above and/or install skills into a path that checkout’s agent reads. Do not require vstack inside the GrokHub product tree.
+## Grok Build
+
+Install into `.grok/skills/` or `~/.grok/skills/` (`install_for.sh --host grok`, or `install.sh --target grok`). Grok Build reads the project's root `AGENTS.md` for rules, so the pointer above works as is.
+
+## When setup goes wrong
+
+| Symptom | Fix |
+|---------|-----|
+| The check reports missing sibling skills | Only some skills were installed. Reinstall the whole pack. |
+| A skill is a link to a folder that no longer exists | The clone that `install_for.sh` linked to moved. Rerun it from the new path, or pass `--mode copy`. |
+| Skills are on disk but the agent never loads them | Add the pointer to `AGENTS.md` and start a new session. |
+| `/viper-mode` is not in the command menu | Claude Code plugin commands take a prefix: `/vstack:viper-mode`. On an agent with no menu, tell it to read `viper-mode/SKILL.md`. |
+| Cursor Projects or Cloud Agents do not see the skills | A local plugin does not reach them. Use Import from Repo under [Cloud Agents and Projects](#cloud-agents-and-projects). |

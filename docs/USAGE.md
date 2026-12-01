@@ -8,7 +8,7 @@ For agents working *in this repo*, also read [AGENTS.md](../AGENTS.md). For inst
 
 ## First 5 minutes
 
-1. **Install** — Cursor / Claude Code: plugin or marketplace ([CONSUMING.md](CONSUMING.md); Cursor Projects: Import from Repo checklist there). Other hosts: `./scripts/install_for.sh --host agents --project /path/to/app` or `npx skills add blackviperxiii-ui/vstack`.
+1. **Install** — Cursor / Claude Code: plugin or marketplace ([CONSUMING.md](CONSUMING.md); Cursor Projects: Import from Repo checklist there). Other hosts: `./scripts/install_for.sh --host agents --project /path/to/app`, or `npx skills add blackviperxiii-ui/vstack` with every skill selected. Then add the `AGENTS.md` pointer and run the install check ([CONSUMING.md](CONSUMING.md#four-steps-on-any-agent)).
 2. **Bind the skill** — In Cursor, pick **`/viper-mode`** from the `/` menu (plain text may not attach it), then state a goal.
 3. **Try one example** — e.g. `/viper-mode Fix token_check false positive when tokens.json is fresh`. Expect playbook + root-cause fix + verify before a PR to **`beta`**.
 
@@ -84,11 +84,17 @@ Add the short consumer `AGENTS.md` pointer from [CONSUMING.md](CONSUMING.md) so 
 
 **Antigravity check:** after `/setup-vstack` or `install_for.sh --host antigravity`, `viper-mode/SKILL.md` should be under `.agents/skills/`; setup must not create `~/.cursor/rules/vstack-models.mdc`. See [CONSUMING.md → Antigravity](CONSUMING.md#antigravity-google).
 
-### Other agents (Codex helper)
+### Other agents (`skills` CLI helper)
 
 ```bash
-npx skills add blackviperxiii-ui/vstack --skill viper-mode
+npx skills add blackviperxiii-ui/vstack
 ```
+
+Select every skill when it asks. `viper-mode` opens its sibling skills by relative path, so installing it alone breaks it.
+
+### Projects that do not use GitHub, CI or a task tracker
+
+Nothing to configure. The playbooks name GitHub, pull requests, CI and a `beta` branch as defaults. Say what the project uses in its `AGENTS.md` (forge, review step, integration branch, checks to run, where tasks live), and the agent uses that. Where the project has no such tool, the agent does the step locally or skips it with a one-line note.
 
 ## Concrete examples
 
@@ -141,7 +147,7 @@ Each finding has an action:
 | Action | Meaning |
 |--------|---------|
 | `auto` | Safe and mechanical. `updater.py bump --area cargo\|npm\|pypi\|wow`, run the repo's checks, one PR per area. |
-| `card` | Needs a person or a migration: majors, unsound or unmaintained crates, fixes that need a major. |
+| `ticket` | Needs a person or a migration: majors, unsound or unmaintained crates, fixes that need a major. |
 | `manual` | Verify first, for example model ids missing from the provider's list. |
 | `watch` | Nothing to do now: API hosts, launchers, mod sources, newest models. |
 | `guarded` | Anti-cheat and safety lists. Never edited by an update. |
@@ -167,7 +173,7 @@ User asks: “What does `UPSTREAM.json` map?” A direct read of the file is eno
 | `bag-and-tag` | Promote beta→main, VERSION/CHANGELOG bump, tag, release artifacts, verify installers |
 | `qa-walkthrough` | UI + code QA; ranked report; safe fixes → beta PRs |
 | `av-qa-walkthrough` | AV playback/sync/quality/devices; ffprobe/ffmpeg evidence; ranked report |
-| `updater` | Find what needs updating (deps, advisories, toolchains, CI, addons, models, APIs); safe bumps as PRs, the rest as cards |
+| `updater` | Find what needs updating (deps, advisories, toolchains, CI, addons, models, APIs); safe bumps as PRs, the rest as tickets in the project's own tracker |
 | `stageshow` | Faux product UI stills, cursor demos, bento grids (React); reads `GUIDE.md`, copies a gold example, films and fixes. Vendored, MIT |
 | `modern-web-guidance` | Google Chrome's modern HTML/CSS/JS guides for web frontend work; search `INDEX.md`, read the guide, apply its fallbacks. Offline, no `npx`. Vendored, Apache-2.0 |
 | `chrome-extensions` | Google Chrome's Manifest V3 build and Web Store publishing guide. Vendored, Apache-2.0 |
