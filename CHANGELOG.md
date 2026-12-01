@@ -6,6 +6,7 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ### Changed
 
+- `statechart`: Lean 4 proof charts (`lemmas.mmd`, `proof.mmd`, `facts.json`) via `scripts/lean/`; compressed SKILL with `references/lean-workflow.md`.
 - `setup-vstack`: explicit Antigravity host detection and path isolation; docs and tests so non-Cursor hosts never get `~/.cursor/**` or the Cursor model rule.
 
 ## 1.8.1

@@ -1,5 +1,5 @@
 {
-  "name": "@vstack-skill/statechart",
+  "name": "@cursor-skill/statechart",
   "private": true,
   "type": "module",
   "scripts": {
