@@ -456,5 +456,66 @@ Fix the skill named in the error, then rerun the command.
         self.assertIn("lint OK", out.getvalue())
 
 
+def _skill(root: Path, name: str, body: str = "") -> None:
+    folder = root / "skills" / name
+    folder.mkdir(parents=True)
+    (folder / "SKILL.md").write_text(
+        f"---\nname: {name}\ndescription: d\n---\n{body}\n", encoding="utf-8"
+    )
+
+
+class RoutingLintTest(TempDirTestCase):
+    def _pack(self, router: str, help_text: str) -> Path:
+        root = self.tmp
+        _skill(root, "viper-mode", router)
+        _skill(root, "vstack-help", help_text)
+        _skill(root, "tdd")
+        _skill(root, "principle-prove-it-works")
+        return root / "skills"
+
+    def test_routed_pack_passes(self) -> None:
+        skills = self._pack(
+            "Bug → **tdd**. Help → **vstack-help**.\n- **Prove It Works.** After a task.",
+            "| x | [`/tdd`](../tdd/SKILL.md) |",
+        )
+        self.assertEqual(lint_skills.lint_routing(skills), [])
+
+    def test_unrouted_skill_fails(self) -> None:
+        skills = self._pack("Help → **vstack-help**.\n- **Prove It Works.** x", "`/tdd`")
+        errors = lint_skills.lint_routing(skills)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("viper-mode never routes to it", errors[0])
+
+    def test_skill_missing_from_help_fails(self) -> None:
+        skills = self._pack("**tdd** **vstack-help**\n- **Prove It Works.** x", "nothing")
+        errors = lint_skills.lint_routing(skills)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("vstack-help skill table", errors[0])
+
+    def test_principle_without_entry_fails(self) -> None:
+        skills = self._pack("**tdd** **vstack-help**", "`/tdd`")
+        errors = lint_skills.lint_routing(skills)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("principle entry", errors[0])
+
+
+class MaintainerOnlyLintTest(TempDirTestCase):
+    def test_flags_personal_tool_and_single_skill_install(self) -> None:
+        root = self.tmp
+        _skill(root, "tdd", "Find your work on the Notion board.")
+        (root / "docs").mkdir()
+        (root / "docs" / "USAGE.md").write_text(
+            "npx skills add owner/repo --skill viper-mode\n", encoding="utf-8"
+        )
+        (root / "README.md").write_text("Use the project's own tracker.\n", encoding="utf-8")
+        errors = lint_skills.lint_maintainer_only(root)
+        self.assertEqual(len(errors), 2)
+
+    def test_skips_vendored_skills(self) -> None:
+        root = self.tmp
+        _skill(root, "stageshow", "A faux Notion window.")
+        self.assertEqual(lint_skills.lint_maintainer_only(root), [])
+
+
 if __name__ == "__main__":
     unittest.main()

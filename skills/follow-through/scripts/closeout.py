@@ -35,7 +35,7 @@ def parse_ref(text: str) -> tuple[str, int]:
 
 
 def key(repo: str, number: int) -> str:
-    # GitHub names are case-insensitive: GrokHub#1 and grokhub#1 are one PR.
+    # GitHub names are case-insensitive: My-App#1 and my-app#1 are one PR.
     return f"{repo.lower()}#{number}"
 
 
