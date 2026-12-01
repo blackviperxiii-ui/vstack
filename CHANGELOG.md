@@ -4,6 +4,8 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+## 1.9.0
+
 ### Changed
 
 - `statechart`: Lean 4 proof charts (`lemmas.mmd`, `proof.mmd`, `facts.json`) via `scripts/lean/`; compressed SKILL with `references/lean-workflow.md`.
