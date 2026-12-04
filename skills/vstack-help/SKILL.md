@@ -54,6 +54,7 @@ If cost is the worry, say where the tokens go and how to spend fewer. vstack spe
 Host differences worth saying:
 
 - In Claude Code, each command from the plugin takes a `vstack:` prefix, such as `/vstack:viper-mode`.
+- In Codex, invoke skills with `$viper-mode` (or in natural language) instead of `/viper-mode`.
 - In Cursor, pick `/viper-mode` from the `/` menu so the skill attaches. Plain typed text may not attach it.
 - Custom Modes, cloud agents, Automations and review bots (Bugbot and similar) are host features. On a host without one, a step that needs it is skipped with a one-line note.
 - Most workflow skills, including `/viper-mode`, `/how`, and `/teach`, spawn subagents. On a host with no subagent tool, the parent does that work itself.

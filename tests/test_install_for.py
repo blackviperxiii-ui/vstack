@@ -156,6 +156,19 @@ class InstallForTest(unittest.TestCase):
             self.assertTrue(dest.is_symlink())
             self.assertEqual(dest.resolve(), REPO_ROOT.resolve())
 
+    def test_global_cursor_plugin_copy_includes_scripts_and_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as home:
+            result = run_install(
+                "--host", "cursor", "--global", "--mode", "copy", env={"HOME": home}
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            dest = Path(home) / ".cursor" / "plugins" / "local" / "vstack"
+            self.assertTrue(dest.is_dir())
+            self.assertFalse(dest.is_symlink())
+            self.assertTrue((dest / "scripts" / "lint_skills.py").is_file())
+            self.assertTrue((dest / "rules" / "vstack.mdc").is_file())
+            self.assertTrue((dest / "skills" / "bag-and-tag" / "SKILL.md").is_file())
+
     def test_global_antigravity_gemini_skills_dir(self) -> None:
         with tempfile.TemporaryDirectory() as home:
             result = run_install(

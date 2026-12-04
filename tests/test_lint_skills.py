@@ -79,6 +79,32 @@ class LintSkillsTest(TempDirTestCase):
         )
         self.assertEqual(lint_skill(path), [])
 
+    def test_rejects_aliases_and_indented_yaml_lists(self) -> None:
+        path = self.write(
+            "SKILL.md",
+            "---\nname: fake\ndescription: test\naliases:\n  - fake alias\n---\n\n# x\n",
+        )
+        errors = lint_skill(path)
+        self.assertTrue(any("aliases" in err for err in errors))
+        self.assertTrue(any("flat single-line" in err for err in errors))
+
+    def test_rejects_unknown_frontmatter_key(self) -> None:
+        path = self.write(
+            "SKILL.md",
+            "---\nname: fake\ndescription: test\ncustom_unknown: 1\n---\n\n# x\n",
+        )
+        errors = lint_skill(path)
+        self.assertTrue(any("unsupported frontmatter key 'custom_unknown'" in err for err in errors))
+
+    def test_rejects_oversized_description(self) -> None:
+        long_desc = "x" * (lint_skills.MAX_DESCRIPTION_CHARS + 1)
+        path = self.write(
+            "SKILL.md",
+            f"---\nname: fake\ndescription: {long_desc}\n---\n\n# x\n",
+        )
+        errors = lint_skill(path)
+        self.assertTrue(any("limit is 1024" in err for err in errors))
+
 
 class ParseFrontmatterTest(unittest.TestCase):
     def test_basic_pairs(self) -> None:
@@ -515,6 +541,50 @@ class MaintainerOnlyLintTest(TempDirTestCase):
         root = self.tmp
         _skill(root, "stageshow", "A faux Notion window.")
         self.assertEqual(lint_skills.lint_maintainer_only(root), [])
+
+    def test_flags_copilot_instructions_and_rules_leaks(self) -> None:
+        root = self.tmp
+        (root / ".github").mkdir()
+        (root / ".github" / "copilot-instructions.md").write_text(
+            "Check Command Centre.\nUse GrokHub.\n", encoding="utf-8"
+        )
+        (root / "rules").mkdir()
+        (root / "rules" / "vstack.mdc").write_text(
+            "Open Notion before starting.\n", encoding="utf-8"
+        )
+        errors = lint_skills.lint_maintainer_only(root)
+        self.assertEqual(len(errors), 3)
+
+
+class ParityAndLinkLintTest(TempDirTestCase):
+    def test_rules_parity_detects_drift(self) -> None:
+        (self.tmp / "rules").mkdir()
+        (self.tmp / ".cursor" / "rules").mkdir(parents=True)
+        (self.tmp / "rules" / "vstack.mdc").write_text("one\n", encoding="utf-8")
+        (self.tmp / ".cursor" / "rules" / "vstack.mdc").write_text("two\n", encoding="utf-8")
+        errors = lint_skills.lint_rules_parity(self.tmp)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("must match", errors[0])
+
+    def test_rules_parity_passes_when_identical(self) -> None:
+        (self.tmp / "rules").mkdir()
+        (self.tmp / ".cursor" / "rules").mkdir(parents=True)
+        (self.tmp / "rules" / "vstack.mdc").write_text("same\n", encoding="utf-8")
+        (self.tmp / ".cursor" / "rules" / "vstack.mdc").write_text("same\n", encoding="utf-8")
+        self.assertEqual(lint_skills.lint_rules_parity(self.tmp), [])
+
+    def test_skill_links_detects_missing_target_and_ignores_code(self) -> None:
+        skills = self.tmp / "skills"
+        _skill(
+            self.tmp,
+            "demo",
+            "Read [good](GUIDE.md), [web](https://example.com), [bad](MISSING.md).\n\n"
+            "```markdown\n[ignored](DOES_NOT_EXIST.md)\n```\n",
+        )
+        (skills / "demo" / "GUIDE.md").write_text("# Guide\n", encoding="utf-8")
+        errors = lint_skills.lint_skill_links(skills)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("MISSING.md", errors[0])
 
 
 if __name__ == "__main__":
