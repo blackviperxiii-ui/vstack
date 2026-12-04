@@ -13,7 +13,24 @@ SKILLS_DIR = REPO_ROOT / "skills"
 UPSTREAM_PATH = REPO_ROOT / "UPSTREAM.json"
 
 FRONTMATTER_RE = re.compile(r"^---\s*\n(.*?)\n---\s*\n", re.DOTALL)
-BANNED_FRONTMATTER_KEYS = frozenset({"mode", "reminder"})
+BANNED_FRONTMATTER_KEYS = frozenset({"mode", "reminder", "aliases"})
+ALLOWED_FRONTMATTER_KEYS = frozenset(
+    {
+        "name",
+        "description",
+        "license",
+        "compatibility",
+        "metadata",
+        "allowed-tools",
+        "disable-model-invocation",
+        "user-invocable",
+        "argument-hint",
+        "paths",
+        "icon",
+        "color",
+    }
+)
+MAX_DESCRIPTION_CHARS = 1024
 MAX_SKILL_LINES = 500
 SHORT_PRINCIPLE_LINES = 80
 HEADING_RE = re.compile(r"^(#{1,6})[ \t]+(.+?)[ \t]*$", re.M)
@@ -79,15 +96,36 @@ def lint_skill(path: Path) -> list[str]:
     if not match:
         errors.append(f"{path}: missing YAML frontmatter delimited by ---")
         return errors
-    meta = parse_simple_yaml_frontmatter(match.group(1))
+    block = match.group(1)
+    for raw_line in block.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if raw_line[0].isspace() or stripped.startswith("- "):
+            errors.append(
+                f"{path}: frontmatter must use flat single-line 'key: value' pairs (got {raw_line!r})"
+            )
+            continue
+        if ":" not in raw_line:
+            errors.append(f"{path}: invalid frontmatter line without ':' ({raw_line!r})")
+    meta = parse_simple_yaml_frontmatter(block)
     if not meta.get("name"):
         errors.append(f"{path}: frontmatter missing 'name'")
-    if not meta.get("description"):
+    desc = meta.get("description", "")
+    if not desc:
         errors.append(f"{path}: frontmatter missing 'description'")
+    elif len(desc) > MAX_DESCRIPTION_CHARS:
+        errors.append(
+            f"{path}: frontmatter description is {len(desc)} chars, limit is {MAX_DESCRIPTION_CHARS}"
+        )
     for key in meta:
         if key in BANNED_FRONTMATTER_KEYS:
             errors.append(
                 f"{path}: remove ignored frontmatter key '{key}' (Cursor does not apply it)"
+            )
+        elif key not in ALLOWED_FRONTMATTER_KEYS:
+            errors.append(
+                f"{path}: unsupported frontmatter key '{key}' (not in Agent Skills / host spec)"
             )
     return errors
 
@@ -314,9 +352,60 @@ def lint_routing(skills_dir: Path) -> list[str]:
     return errors
 
 
+FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)\s]+)\)")
+
+
+def lint_rules_parity(root: Path) -> list[str]:
+    """Plugin rule and workspace rule must stay identical."""
+    plugin_rule = root / "rules" / "vstack.mdc"
+    cursor_rule = root / ".cursor" / "rules" / "vstack.mdc"
+    if not plugin_rule.is_file() and not cursor_rule.is_file():
+        return []
+    if not plugin_rule.is_file():
+        return [f"{plugin_rule}: missing plugin rule (expected to match {cursor_rule})"]
+    if not cursor_rule.is_file():
+        return [f"{cursor_rule}: missing workspace rule (expected to match {plugin_rule})"]
+    if plugin_rule.read_text(encoding="utf-8") != cursor_rule.read_text(encoding="utf-8"):
+        return [f"{cursor_rule}: must match {plugin_rule} verbatim"]
+    return []
+
+
+def lint_skill_links(skills_dir: Path) -> list[str]:
+    """Verify relative markdown links inside non-vendored skills resolve on disk."""
+    if not skills_dir.is_dir():
+        return []
+    errors: list[str] = []
+    for skill_dir in sorted(skills_dir.iterdir()):
+        if not skill_dir.is_dir() or skill_dir.name in VENDORED_SKILLS:
+            continue
+        for md_file in sorted(skill_dir.rglob("*.md")):
+            text = FENCED_CODE_RE.sub("", md_file.read_text(encoding="utf-8"))
+            text = INLINE_CODE_RE.sub("", text)
+            for match in MD_LINK_RE.finditer(text):
+                target = match.group(1).strip()
+                if target.startswith(("http://", "https://", "#", "mailto:")):
+                    continue
+                rel_path = target.split("#", 1)[0].split("?", 1)[0]
+                if not rel_path:
+                    continue
+                if not (md_file.parent / rel_path).exists():
+                    errors.append(
+                        f"{md_file}: broken relative link target {target!r}"
+                    )
+    return errors
+
+
 def lint_maintainer_only(root: Path) -> list[str]:
-    """Skills and user docs name no maintainer-only tool."""
-    files = [root / "README.md", *sorted((root / "docs").glob("*.md"))]
+    """Skills, rules, and user/host docs name no maintainer-only tool."""
+    files = [
+        root / "README.md",
+        *sorted((root / "docs").glob("*.md")),
+        *sorted((root / ".github").glob("*.md")),
+        *sorted((root / "rules").glob("*.mdc")),
+        *sorted((root / ".cursor" / "rules").glob("*.mdc")),
+    ]
     skills_dir = root / "skills"
     if skills_dir.is_dir():
         for skill_dir in sorted(skills_dir.iterdir()):
@@ -341,6 +430,8 @@ def main() -> int:
     errors.extend(lint_upstream())
     errors.extend(lint_routing(SKILLS_DIR))
     errors.extend(lint_maintainer_only(REPO_ROOT))
+    errors.extend(lint_rules_parity(REPO_ROOT))
+    errors.extend(lint_skill_links(SKILLS_DIR))
     if SKILLS_DIR.is_dir():
         for skill_dir in sorted(SKILLS_DIR.iterdir()):
             if not skill_dir.is_dir():

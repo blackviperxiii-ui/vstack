@@ -36,6 +36,33 @@ class BagAndTagSkillTest(unittest.TestCase):
         ):
             self.assertIn(needle, desc)
         self.assertNotIn("disable-model-invocation", desc)
+        self.assertNotIn("aliases:", desc)
+        self.assertIn("/bag-and-tag", desc)
+        self.assertNotIn("do not start", desc.lower())
+
+    def test_frontmatter_is_flat_and_portable(self) -> None:
+        text = SKILL.read_text(encoding="utf-8")
+        frontmatter = text.split("---", 2)[1].strip("\n")
+        for line in frontmatter.splitlines():
+            self.assertFalse(
+                line[0].isspace() or line.lstrip().startswith("- "),
+                f"non-flat YAML line breaks Cursor/Agent Skills parsers: {line!r}",
+            )
+            self.assertIn(":", line)
+
+    def test_viper_mode_and_rules_provide_slash_fallback(self) -> None:
+        viper = (REPO_ROOT / "skills" / "viper-mode" / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
+        for needle in ("bag and tag", "/bag-and-tag", "promote beta to main", "../<name>/SKILL.md"):
+            self.assertIn(needle, viper)
+        plugin_rule = (REPO_ROOT / "rules" / "vstack.mdc").read_text(encoding="utf-8")
+        cursor_rule = (REPO_ROOT / ".cursor" / "rules" / "vstack.mdc").read_text(
+            encoding="utf-8"
+        )
+        self.assertEqual(plugin_rule, cursor_rule)
+        self.assertIn("skills/<skill>/SKILL.md", plugin_rule)
+        self.assertIn("/bag-and-tag", plugin_rule)
 
     def test_guide_covers_promote_tag_verify(self) -> None:
         text = GUIDE.read_text(encoding="utf-8")

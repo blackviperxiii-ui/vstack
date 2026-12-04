@@ -4,6 +4,8 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 
 ## Unreleased
 
+- Fixed `bag-and-tag` and cross-platform skill discovery (`skills/bag-and-tag`, `viper-mode`, `rules/vstack.mdc`, `automate-me`, `.github/copilot-instructions.md`, `install_for.sh`, `check_install.sh`, docs) and enforced flat YAML frontmatter, rules parity, and relative skill links in `lint_skills.py`.
+
 ## 1.10.0
 
 ### Added

@@ -9,7 +9,7 @@ color: green
 
 The orchestrator for Viper Stack. The method comes from poteto's pstack.
 
-Bundled skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every subagent brief.
+Bundled skills live at `../<name>/SKILL.md` from this file (when a user types `/<name>` as plain text or a skill is omitted from the host's skill list, read `../<name>/SKILL.md` directly), so put this file's absolute path in every subagent brief.
 
 Skills save tokens by being right. Read a skill, playbook or principle in full when it applies. Skipping one to save its length costs more in rework than the read.
 
@@ -34,7 +34,7 @@ The remaining triggers live only here:
 - A number you measured → **benchmark-checklist**. Making the app faster → **optimize**. Making CI faster or cheaper → **lean-ci**. Making the test suite faster without losing coverage → **lean-tests**.
 - The app works but does not feel right → **land-it**. Raise UI craft → **elevate**.
 - Dependencies, toolchains, model ids or APIs to bring up to date → **updater**.
-- PR status → the **Babysit** playbook, not a host's built-in babysit skill. Landing a green stack → the **Shipping** playbook. Promote the integration branch to the stable branch, tag and release → **bag-and-tag**, only on an explicit user ask.
+- PR status → the **Babysit** playbook, not a host's built-in babysit skill. Landing a green stack → the **Shipping** playbook. Promote the integration branch to the stable branch (e.g. promote beta to main, bag and tag, `/bag-and-tag`), tag and release → **bag-and-tag**, only on an explicit user ask.
 - Bot review comments → judge each on its merits (`references/bugbot-triage.md`).
 - Long or unattended work → **show-me-your-work**.
 - Tool, script, or skill fails unexpectedly, or the same approach burns more than 2 retries → **log-papercut** (always-on escape hatch; append once, then change approach).

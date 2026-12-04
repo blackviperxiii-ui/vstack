@@ -32,7 +32,7 @@ bad() { echo "FAIL: $1"; fail=1; }
 # viper-mode folder is a broken install.
 for need in viper-mode/SKILL.md viper-mode/worker.md viper-mode/playbooks/feature.md \
 	setup-vstack/SKILL.md in-your-own-words/SKILL.md how/SKILL.md why/SKILL.md \
-	architect/SKILL.md figure-it-out/SKILL.md follow-through/SKILL.md \
+	architect/SKILL.md figure-it-out/SKILL.md follow-through/SKILL.md bag-and-tag/SKILL.md \
 	principle-prove-it-works/SKILL.md principle-fix-root-causes/SKILL.md; do
 	[ -r "$dir/$need" ] || bad "missing $need (install the whole pack, not single skills)"
 done

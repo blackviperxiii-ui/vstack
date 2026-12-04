@@ -1,42 +1,24 @@
-# Command Centre board guide (GitHub access only)
+# Copilot instructions
 
-Work is planned on the Notion board "Grok Bot Command Centre". Cards with
-Status = Ready sync to GitHub issues on blackviperxiii-ui/vstack (Project = VStack; the issue sync is being rolled out here after GrokHub).
-You don't need Notion access: the issue is your copy of the card.
+Follow `AGENTS.md` and the `vstack` skills in `skills/`.
 
-## Finding your work
-1. Open issues with your label: claude, copilot or jules.
-2. Do High priority first, then lowest Order (both are shown on the card, linked from the issue).
-3. Each issue links its Notion card and copies its Evidence / Fix / Acceptance.
-4. Don't start a new issue while you already have 2 open PRs.
+## Skills and workflow
+- Always load and follow `skills/` (read `skills/viper-mode/SKILL.md` first). Never use `pstack` or `poteto-mode`.
+- Follow Research, Plan, then Execute (RPE): write a plan before making edits.
+- Keep skills complete (never trim skills to save tokens) and regenerate `tokens.json` with `python3 scripts/count_tokens.py` whenever a `SKILL.md` changes.
 
-## Board terms used in issues
-- Status: Idea, Ready, Doing, Waiting, Needs you, Done, Notes.
-- Assigned: Claude, Copilot or Jules (matches your label).
-- Priority: High, Medium, Low, Eh... Whenever.
-- Order: pickup sequence. Lower goes first.
-- Result: the card's outcome line. Picked up / Done at: start and finish dates.
+## Branches, commits, and PRs
+- Open day-to-day pull requests targeting `beta`. Never target `main` unless explicitly asked to promote a release.
+- Never force-push or delete `main` or `beta`.
+- Use clean squash-friendly commit subjects and bodies with no `Co-authored-by` lines.
 
-## Working an issue
-- Start: comment on the issue saying you've started (the card moves to Doing).
-- PR body must include:
-  - `Closes #N` (the issue number)
-  - the Notion card URL from the issue
-  - a one-line summary of the change
-- On merge to beta, the Repo bot sets the card to Done, fills in Done at,
-  and puts the PR link and summary in Result. Don't do this yourself.
-- Blocked: comment on the issue with what blocked you and what's needed,
-  then stop. The card goes back to Ready with your note.
+## Verification
+Run locally before pushing when touching skills, scripts, rules, or tests:
+- `python3 scripts/lint_skills.py`
+- `python3 scripts/check_secrets.py`
+- `python3 scripts/pii-guard/pii_guard.py`
+- `python3 -m unittest discover -s tests -p 'test_*.py' -q`
+- `python3 scripts/token_check.py`
 
-## Never
-- Work issues labelled for another coder, or change their labels.
-- Close or delete issues, or relabel your own issue to someone else.
-
-## Repo rules
-- PRs target beta only. Never main or genesis.
-- Squash-merge style: one clean subject line, no Co-authored-by lines.
-- No force-pushes.
-- Run fmt, lint and tests locally before pushing, then push once.
-- At most 2 open PRs per coder.
-- The Repo bot does all merges. Never merge your own PR.
-- No personal info in the repo: write 'user' for names and /home/user for paths.
+## No personal info
+Keep all files, commit messages, and PR descriptions generic: use `user` for names and `/home/user` for paths, and never mention personal projects, boards, or private workflows.

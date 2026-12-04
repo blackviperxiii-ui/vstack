@@ -1,9 +1,6 @@
 ---
 name: bag-and-tag
-description: "Use when the user asks to bag and tag, bag-and-tag, use the bag and tag skill, promote beta to main, bump VERSION/CHANGELOG, tag a release, or publish GitHub Release artifacts, or types /bag-and-tag. Load this skill and follow its preflight; do not start a promotion unless they clearly asked in this turn."
-aliases:
-  - bag and tag
-  - bag & tag
+description: "Use only when the user clearly asked in this turn to bag and tag, /bag-and-tag, use the bag and tag skill, promote beta to main, bump VERSION/CHANGELOG, tag a release, or publish GitHub Release artifacts."
 ---
 
 # Bag and Tag

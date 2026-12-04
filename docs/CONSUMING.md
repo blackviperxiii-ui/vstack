@@ -13,7 +13,7 @@ vstack is a skill pack (`skills/`, always-apply rules, `AGENTS.md` / `CLAUDE.md`
    ```
 
    Use the folder your agent reads (`.claude/skills`, `.grok/skills`, `~/.agents/skills` and so on). Drop `--project` for a user-home install.
-4. **Start a new session** and begin a task with `/viper-mode` (Claude Code plugin: `/vstack:viper-mode`). On an agent with no command menu, tell it to read `viper-mode/SKILL.md` in that folder.
+4. **Start a new session** and begin a task with `/viper-mode` (Codex: `$viper-mode`; Claude Code plugin: `/vstack:viper-mode`). On an agent with no command menu, tell it to read `viper-mode/SKILL.md` in that folder.
 
 vstack needs no particular forge, CI service or task tracker. The playbooks name GitHub, pull requests, CI and a `beta` branch as defaults. A project on another forge, with no CI, or with no tracker keeps its own tools, and `viper-mode` tells the agent how under "The project's own tools".
 
@@ -150,5 +150,5 @@ Install into `.grok/skills/` or `~/.grok/skills/` (`install_for.sh --host grok`,
 | The check reports missing sibling skills | Only some skills were installed. Reinstall the whole pack. |
 | A skill is a link to a folder that no longer exists | The clone that `install_for.sh` linked to moved. Rerun it from the new path, or pass `--mode copy`. |
 | Skills are on disk but the agent never loads them | Add the pointer to `AGENTS.md` and start a new session. |
-| `/viper-mode` is not in the command menu | Claude Code plugin commands take a prefix: `/vstack:viper-mode`. On an agent with no menu, tell it to read `viper-mode/SKILL.md`. |
+| `/viper-mode` is not in the command menu | Codex uses `$viper-mode`; Claude Code plugin commands take a prefix: `/vstack:viper-mode`. On an agent with no menu, tell it to read `viper-mode/SKILL.md`. |
 | Cursor Projects or Cloud Agents do not see the skills | A local plugin does not reach them. Use Import from Repo under [Cloud Agents and Projects](#cloud-agents-and-projects). |

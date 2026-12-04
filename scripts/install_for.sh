@@ -150,7 +150,7 @@ if [ -n "$plugin_dest" ]; then
 	else
 		mkdir -p "$plugin_dest"
 		# Mirror the release layout used by install.sh / package_release.sh.
-		for path in skills rules assets docs .claude-plugin .cursor-plugin \
+		for path in skills rules assets docs .claude-plugin .cursor-plugin scripts \
 			plugin.json README.md LICENSE CHANGELOG.md VERSION install.sh AGENTS.md CLAUDE.md; do
 			[ -e "$root/$path" ] || continue
 			cp -R "$root/$path" "$plugin_dest/$path"
@@ -176,4 +176,4 @@ fi
 echo "Installed $count skill(s) into $dest (mode=$mode, host=$host)."
 echo "Ensure the consumer AGENTS.md points at vstack (see docs/CONSUMING.md)."
 echo "Check it: bash $dest/setup-vstack/scripts/check_install.sh"
-echo "Start with /viper-mode (or load viper-mode/SKILL.md from that folder)."
+echo "Start with /viper-mode (Codex: \$viper-mode; Claude Code plugin: /vstack:viper-mode; or load viper-mode/SKILL.md from that folder)."
