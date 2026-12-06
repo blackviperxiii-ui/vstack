@@ -306,7 +306,13 @@ def lint_upstream() -> list[str]:
 
 
 VENDORED_SKILLS = frozenset(
-    {"stageshow", "modern-web-guidance", "chrome-extensions", "database-architect"}
+    {
+        "stageshow",
+        "modern-web-guidance",
+        "chrome-extensions",
+        "database-architect",
+        "extract-taste",
+    }
 )
 # Words that tie a skill or doc to one maintainer's tools. The pack is used by
 # people who have none of them. The single-skill install is listed because it

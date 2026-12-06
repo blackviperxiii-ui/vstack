@@ -115,6 +115,7 @@ The default answer is `/viper-mode`, which runs most of the others when its step
 | Make a slow or heavy app faster: measure the real artifact, fix the root cause, measure again | [`/optimize`](../optimize/SKILL.md) |
 | Find out why an app that works still doesn't feel right, across the whole app, with ranked low-effort fixes | [`/land-it`](../land-it/SKILL.md) |
 | Raise a real UI toward a premium, modern, fluid feel: hierarchy, type, color, space, motion, states | [`/elevate`](../elevate/SKILL.md) |
+| Study a visual reference and rebuild its design language (type, components, layout, motion) on a canvas | [`/extract-taste`](../extract-taste/SKILL.md) |
 | Build faux product UI for a marketing page, feature card, or docs hero, as a still or an animated cursor demo | [`/stageshow`](../stageshow/SKILL.md) |
 | Run the last check before shipping: walk the real app, review the code, hunt security holes, missing tests and slop, and get one ranked ship or no-ship report | [`/qa-walkthrough`](../qa-walkthrough/SKILL.md) |
 | Run that ship check for audio and video: playback, sync, codecs and devices, with `ffprobe` and `ffmpeg` evidence | [`/av-qa-walkthrough`](../av-qa-walkthrough/SKILL.md) |
@@ -142,6 +143,7 @@ Close calls:
 - `/figure-it-out` designs one rigorous run. The Autonomous run playbook drives one task to a finish condition.
 - `/architect` shapes code. `/database-architect` shapes the schema and its migrations. `/arena` takes a design that is large or contested.
 - `/land-it` diagnoses where an app misses. `/elevate` raises the craft of a real UI. `/stageshow` builds fake UI for marketing. None of the three is a ship gate.
+- `/extract-taste` studies a visual reference and rebuilds that design language on a canvas. `/elevate` raises the craft of a real UI. `/stageshow` builds faux product UI for marketing.
 - `/qa-walkthrough` is the ship gate for an app. `/av-qa-walkthrough` is the ship gate for audio and video output. `/bag-and-tag` is the release itself, after the gate.
 - `/optimize` makes the app faster. `/benchmark-checklist` vets one number before anyone trusts it.
 - `/follow-through` tracks who owns each task and whether it moved. `/show-me-your-work` records each decision and its evidence.

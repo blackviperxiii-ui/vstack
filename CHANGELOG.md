@@ -5,6 +5,7 @@ All notable changes to vstack. Versions follow [semantic versioning](https://sem
 ## Unreleased
 
 - Fixed `bag-and-tag` and cross-platform skill discovery (`skills/bag-and-tag`, `viper-mode`, `rules/vstack.mdc`, `automate-me`, `.github/copilot-instructions.md`, `install_for.sh`, `check_install.sh`, docs) and enforced flat YAML frontmatter, rules parity, and relative skill links in `lint_skills.py`.
+- `extract-taste`, a design skill that studies a visual reference and rebuilds its design language on a canvas. Vendored from ibelick/skills at `aa3806d9817883d1c9d7a0a31d14d22d2da06571` (MIT, `LICENSE` and `NOTICE.md`). Upstream `SKILL.md` is kept as `GUIDE.md`. The vstack `SKILL.md` points at that guide, `measure.mjs`, and `canvas/`.
 
 ## 1.10.0
 
